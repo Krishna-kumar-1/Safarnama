@@ -473,3 +473,46 @@ Developed with ❤️ by **Krishna Kumar**
 ## 📄 License
 
 This project is licensed under the **MIT License** - feel free to use, modify, and distribute for personal or commercial projects.
+
+
+---
+
+## 🏗️ Architecture
+
+```
+Browser (Leaflet dashboard, PWA shell)
+  → Flask app (app.py)
+      → Route engine (src/route_engine.py): multi-criteria Dijkstra over the
+        station graph — travel time, distance, transfers, and fare weights
+      → Track geometry (src/track_geometry.py): snaps routes to physical
+        track polylines with curvature caching for realistic map rendering
+      → Data vault (src/vault.py): AES-256 encrypted, memory-decrypted
+        timetable dataset (12,466 trains, 1,894 stations)
+      → Live data clients: RailKit SDK bridge (tools/railkit_node),
+        NTES running-status portal, RapidAPI IRCTC fallback
+      → Gemini assistant (src/assistant.py): slot-filling conversational
+        interface over the same route engine
+```
+
+The route engine is exercised by an automated test suite (`tests/`, 68 unit tests) covering transfers, layovers, graph performance, geometry stitching, vault integrity, and assistant slot-filling.
+
+## 🧭 Data Sources & Disclaimer
+
+- **Offline timetable dataset** — 12,466 trains and 1,894 stations ingested from public timetable datasets (see the breakdown table above), stored encrypted at rest in the data vault and decrypted in memory at runtime.
+- **Live running status** — fetched on demand from the NTES portal and the RailKit/RapidAPI clients; availability depends on those upstream services.
+- **Please verify before you travel.** Safarnama is a planning aid, not an official Indian Railways product. Timetables change, trains are rescheduled, and live status can lag. Always confirm your train's schedule and running status on [NTES](https://enquiry.indianrail.gov.in) or [IRCTC](https://www.irctc.co.in) before starting your journey.
+
+## 🧑‍💻 Development
+
+```bash
+# Run the test suite
+python -m pytest tests/
+
+# Refresh the timetable dataset
+python refresh_data.py
+
+# Re-encrypt the data vault after a refresh
+python protect_data.py
+```
+
+A devcontainer (`.devcontainer/`) and a `Dockerfile` are included for reproducible environments, and `.github/workflows/build-apk.yml` builds the Android app shell in `android/`.
