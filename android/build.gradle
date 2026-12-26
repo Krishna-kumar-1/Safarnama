@@ -1,21 +1,5 @@
-// Top-level build file for Safarnama Android application
-buildscript {
-    repositories {
-        google()
-        mavenCentral()
-    }
-    dependencies {
-        classpath 'com.android.tools.build:gradle:8.3.2'
-    }
-}
-
-allprojects {
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
-
-tasks.register('clean', Delete) {
-    delete rootProject.buildDir
+// Repositories are declared once, in settings.gradle. Declaring them here as well
+// makes Gradle stop, because settings.gradle uses FAIL_ON_PROJECT_REPOS.
+plugins {
+    id 'com.android.application' version '8.3.2' apply false
 }

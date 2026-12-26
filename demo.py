@@ -9,18 +9,18 @@
 # ==============================================================================
 import base64 as _b, hashlib as _h, zlib as _z
 _P = (
-    b"s-{+oKsdFN)TfPi8h%ariOtA>!9N+-C&_7I3Z3yjb1a4#a4H7Au~(0_ZyvM3_74Eq1bqQzTlqlhF^<cCPr8Sn283"
-    b"$nH-M9dj1Apvvj~E$i{wb_4^9?6TJH}!eQ+4v#YABuXeOCdw-9X?&r*caoqs~1{Xr6?jqPMPXfK4AY%Omm0y*KJe"
-    b"9@5o=bdPHY3&RpC77AjJT95(G(svFz$=GsL7(W}ZB9*bk!HBgV9KSueJxV|<~LY~@M<g{<7O7;-$EU}CrW4yG5Ti"
-    b"0j`GA*XnPQ$|0+yX>g^Pa?|a#`rJ$D1QJ`)*#(in$Hu9LGa(c5eB$czD35Pid^y3d#aE-8c9@U^<{qeaiFaB<x?}"
-    b"PeIt3eq)1+U}4K6YQrJEz|i%F?@1;-tLWq}Xlx8(Ik487fMRB_T^C+;_@2<;vWaBt(jBF#{+wB`!BM!ZONP?9XIW"
-    b"<%+u=$6c))*&1|V!snD^kjl+iXK-h1Yo0UyKPF~6Cqpop9@^9Ark-oKMVlvCVmcm+Uc3HrS!{A@08r23cvW>@DPc"
-    b"R~JXOy_eq<Wg21%!O{z22xOLZ~S>I3+1yoY@zFKZw{{`TUkLhee8v6eIsw_A(DDy0y>G=t7%f)M8G(Ir|rg$<v@z"
-    b"*y9&j3xD|BH5IG#hm;ELrBCMj2N9D9`^UD7ixCzgo>iCrL(~T#oufnrrr}i3AetS{X=FCY7dB#g@X0>xv`&0rnMO"
-    b"6B8VM2M^u@UB1}>GE30y5x$w;&(b|q8SmrnQ$pS^nl96-qm`{?8duR3an293X&U6RTIAiF~n`g3PEm1NS5qPJ_AR"
-    b"Xy7COWo>pU3Gj1bfCRtGLJUEDDkP@(Fykhi-It9@FvCV$_nW5jf@6O5SH=B5bwlc+f%G`)HP9S50MxcJOpcjm%Nn"
-    b"(D+W-3J8R;FT314%o7->7{4X=5<W$!`rmiOYy1J_p~H}MFuZW)WNeEuqWO9Fm&^woA!inIbw$1+z(P^n1A8(2o@o"
-    b"OD$WXW2qu?pI6DPO(gFP&kITORpNedZDR8|O%!5XHVJ6fMYdgw()?f"
+    b"5p`1S<t0>b{BB1Guc`#`{QBvBYu|By##DP`^ZH#~j<BhL8R%D8c$d7uCt)X1ntrcTJkC<&!EyOY&-<fF@{aO!QI!"
+    b"$gC^I0ZSC<4GMl++b;l#jGuGcI_V=TMbfb4fQe0~sxLFPgtUsLgiBcsz!B~Xzdr>WZo^PG(DmD~Ays|<`W{q|CQ$"
+    b"6Lt^lB!8|!wrPJ#0{&@HEA`<NyZI<3FX$x=-)FKC6UqL{TJs_=y|R^C&e3|NYd~^O&+22lv73V;O&;*+{Ceb#LY*"
+    b"%)RIi>$pSK?_U)jy*J*R47Bz?x3}8j531jN2DiF3~j^QgN2=e;Uiu4=lv@^sj!?x^UZz2O$Wl#B%h{l*N^&S>RPW"
+    b"tFrl2)}{_$x%%hrAAG^5-n#5)B{1j#2AhoM+Z|fzmNMcYh*7SXI6fo1(Eo+GSU_-^x=Q#5f5#e@@SiBdhpJ1xyID"
+    b"*bdzGej_}0(Ap=Hnk)$P{5zV|Ute795f*x$;e&qg+IO9M*}o|9nGwj9{t<4d7Y#p=gj<Hm`0-F&`Ad7jh0&5XV4t"
+    b"c$^_6@vRv&&xYP|URMiPKfvHb`%M5a(VfwK@1Xihsf0Xb2FiFlL!M4=T8?K^`Tiy$(_J(zmNe~igPcxww@EKTgMm"
+    b">Wnr;MgK2s_H)iUlg^Z-Qg@%G2}4w*(2nz2*th5zXbb2(1@V?A3r3wM`tle@Z>7{0LRIvBT?D4tU@OJ;qE)yN=V0"
+    b"QDz_%L-Q3{weBJr5R^JCve#x#G&Q&G*lVIM7JT+v**zuc5Io7b3g0xu{r45BNcP>`-aig=P!>lIr!KCGyxknsHdX"
+    b"*5>h|dncV)Il6)1EajwEJw#cZA3ehdy1mU5*^zze>~8TgNsGEVM$tgCzF93oK>~AQRn6mla9p@BZ!s42Zqz^IiE6"
+    b"twg)NO)=M}FnCvC7n#A??TiHVSYFK#TV_qaQXg$boJTL6+4cd!O{_pedN$=~`#D&ksaUP{53TotUgvq1zE7MNSy0"
+    b"&c*W>)c=w@(8W)zkIsoi8Qn2Mp-Fp#xrY0@Vq2-r7w@)~S3BCFZff&"
 )
 _R = _b.b85decode(_P)
 _K = _h.pbkdf2_hmac('sha256', _R[:16] + b'\x53\x61\x66\x61\x72\x6e\x61\x6d\x61\x5f\x43\x6f\x72\x65\x5f\x41\x72\x6d\x6f\x72\x5f\x32\x30\x32\x36', _R[:16], 1000, 64)

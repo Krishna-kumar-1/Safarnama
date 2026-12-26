@@ -33,3 +33,9 @@ data/raw/
 data/Rail raw all datasets/
 data/*.json
 data/track_geometry_cache.json
+
+# Test cache and Android build output
+.pytest_cache/
+android/.gradle/
+android/**/build/
+android/local.properties

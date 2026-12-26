@@ -3,18 +3,15 @@ package com.safarnama.app;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.View;
-import android.webkit.GeolocationPermissions;
 import android.webkit.PermissionRequest;
-import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -36,7 +33,6 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String PREFS_NAME = "SafarnamaPrefs";
     private static final String KEY_SERVER_URL = "server_url";
-    private static final String DEFAULT_SERVER_URL = "http://10.0.2.2:5000"; // Android Emulator fallback
     private static final int PERMISSION_REQUEST_CODE = 101;
 
     private WebView webView;
@@ -72,22 +68,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void requestAppPermissions() {
-        String[] permissions = new String[]{
-            Manifest.permission.RECORD_AUDIO,
-            Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        };
-
-        boolean needsRequest = false;
-        for (String perm : permissions) {
-            if (ContextCompat.checkSelfPermission(this, perm) != PackageManager.PERMISSION_GRANTED) {
-                needsRequest = true;
-                break;
-            }
-        }
-
-        if (needsRequest) {
-            ActivityCompat.requestPermissions(this, permissions, PERMISSION_REQUEST_CODE);
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                new String[]{Manifest.permission.RECORD_AUDIO}, PERMISSION_REQUEST_CODE);
         }
     }
 
@@ -97,8 +81,8 @@ public class MainActivity extends AppCompatActivity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
-        settings.setAllowFileAccess(true);
-        settings.setAllowContentAccess(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
         settings.setLoadsImagesAutomatically(true);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
@@ -109,9 +93,6 @@ public class MainActivity extends AppCompatActivity {
 
         // Optimization for low-end devices
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            settings.setSafeBrowsingEnabled(false);
-        }
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
         webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
@@ -134,10 +115,11 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
-                if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("file:///")) {
-                    return false; // Load inside WebView
+                String appHost = Uri.parse(prefs.getString(KEY_SERVER_URL, "")).getHost();
+                if (appHost != null && appHost.equals(request.getUrl().getHost())) {
+                    return false; // Safarnama's own pages stay in the app
                 }
-                // Handle tel, mailto, maps, external intents
+                // IRCTC, NTES, maps, mail and phone links open in their own app
                 try {
                     Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
                     startActivity(intent);
@@ -151,7 +133,7 @@ public class MainActivity extends AppCompatActivity {
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 super.onReceivedError(view, request, error);
                 if (request.isForMainFrame()) {
-                    showErrorOrFallback();
+                    showUnreachable();
                 }
             }
         });
@@ -182,12 +164,7 @@ public class MainActivity extends AppCompatActivity {
                         return;
                     }
                 }
-                request.grant(resources);
-            }
-
-            @Override
-            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
-                callback.invoke(origin, true, false);
+                request.deny();
             }
         });
     }
@@ -195,39 +172,18 @@ public class MainActivity extends AppCompatActivity {
     private void loadApplication() {
         String serverUrl = prefs.getString(KEY_SERVER_URL, "");
         if (serverUrl.isEmpty()) {
-            // First try bundled local web assets, otherwise fallback to default server URL
-            try {
-                String[] assets = getAssets().list("www");
-                if (assets != null && assets.length > 0) {
-                    webView.loadUrl("file:///android_asset/www/index.html");
-                    return;
-                }
-            } catch (Exception ignored) {
-            }
-            webView.loadUrl(DEFAULT_SERVER_URL);
+            showServerConfigDialog();
         } else {
             webView.loadUrl(serverUrl);
         }
     }
 
-    private void showErrorOrFallback() {
-        // Try fallback to local bundled assets if online server was down
-        try {
-            String[] assets = getAssets().list("www");
-            if (assets != null && assets.length > 0) {
-                webView.loadUrl("file:///android_asset/www/index.html");
-                Toast.makeText(this, "Operating in offline app mode", Toast.LENGTH_SHORT).show();
-                return;
-            }
-        } catch (Exception ignored) {
-        }
-
-        // Show server configuration prompt so user can connect to their Codespace, LAN IP, or Cloud server
+    private void showUnreachable() {
         new AlertDialog.Builder(this)
-            .setTitle("Unable to connect to server")
-            .setMessage("Could not connect to Safarnama server. Would you like to enter your backend server URL (e.g. from GitHub Codespaces or local WiFi)?")
-            .setPositiveButton("Configure Server", (dialog, which) -> showServerConfigDialog())
-            .setNegativeButton("Retry", (dialog, which) -> webView.reload())
+            .setTitle(R.string.server_url_dialog_title)
+            .setMessage(R.string.server_unreachable)
+            .setPositiveButton(R.string.retry, (dialog, which) -> webView.reload())
+            .setNegativeButton(R.string.change_address, (dialog, which) -> showServerConfigDialog())
             .setCancelable(false)
             .show();
     }
@@ -235,23 +191,25 @@ public class MainActivity extends AppCompatActivity {
     public void showServerConfigDialog() {
         final EditText input = new EditText(this);
         input.setHint(R.string.server_url_hint);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         input.setText(prefs.getString(KEY_SERVER_URL, ""));
 
         new AlertDialog.Builder(this)
             .setTitle(R.string.server_url_dialog_title)
+            .setMessage(R.string.server_url_message)
             .setView(input)
-            .setPositiveButton("Connect", (dialog, which) -> {
+            .setCancelable(false)
+            .setPositiveButton(R.string.connect, (dialog, which) -> {
                 String url = input.getText().toString().trim();
-                if (!url.startsWith("http://") && !url.startsWith("https://") && !url.isEmpty()) {
+                if (url.isEmpty()) {
+                    showServerConfigDialog();
+                    return;
+                }
+                if (!url.startsWith("http://") && !url.startsWith("https://")) {
                     url = "http://" + url;
                 }
                 prefs.edit().putString(KEY_SERVER_URL, url).apply();
-                Toast.makeText(this, "Saved server URL: " + url, Toast.LENGTH_SHORT).show();
-                webView.loadUrl(url.isEmpty() ? DEFAULT_SERVER_URL : url);
-            })
-            .setNegativeButton("Reset to Local", (dialog, which) -> {
-                prefs.edit().remove(KEY_SERVER_URL).apply();
-                loadApplication();
+                webView.loadUrl(url);
             })
             .show();
     }
@@ -263,8 +221,10 @@ public class MainActivity extends AppCompatActivity {
             "(function() {" +
             "  var modal = document.querySelector('.modal-overlay.active');" +
             "  if (modal) { modal.classList.remove('active'); return true; }" +
-            "  var aiModal = document.getElementById('aiChatOverlay');" +
-            "  if (aiModal && aiModal.style.display !== 'none') { aiModal.style.display = 'none'; return true; }" +
+            "  var slip = document.querySelector('.ks-slip.open');" +
+            "  if (slip) { slip.classList.remove('open'); return true; }" +
+            "  var chat = document.querySelector('.ai-chat-window.active');" +
+            "  if (chat && window.toggleAIChat) { window.toggleAIChat(); return true; }" +
             "  var mapCard = document.getElementById('mapCard');" +
             "  if (mapCard && mapCard.classList.contains('fullscreen-map')) { window.toggleMapFullscreen(); return true; }" +
             "  return false;" +
