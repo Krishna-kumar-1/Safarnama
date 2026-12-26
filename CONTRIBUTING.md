@@ -10,9 +10,7 @@ cd Safarnama
 pip install -r requirements.txt
 ```
 
-Copy `.env.example` to `.env`. The only key is optional:
-
-- `GEMINI_API_KEY` — enables the AI travel assistant (Google Gemini). Without it, route search, live status, and maps still work; the assistant reports that it is not configured.
+Copy `.env.example` to `.env`. Every key is optional; the README lists what each one turns on.
 
 Start the app:
 
@@ -24,13 +22,14 @@ Then open http://127.0.0.1:5000 in your browser.
 
 Alternatives:
 
-- **Devcontainer / Codespaces:** the repo ships a `.devcontainer` config; `tools/start-app.sh` installs dependencies and starts the server on port 5000.
+- **Codespaces:** the repo ships a `.devcontainer` config that installs the requirements and starts the server on port 5000.
 - **Docker:** a `Dockerfile` is included for containerized runs.
 
 ## Running the tests
 
 ```bash
-python -m unittest discover tests
+pip install pytest
+python -m pytest -q
 ```
 
 The suite covers route-engine edge cases, timetable parsing, live-status mocks, assistant behavior, and the encrypted data vault. Please make sure it passes before opening a pull request, and add tests when you change routing, parsing, or data-handling behavior.
@@ -39,20 +38,22 @@ The suite covers route-engine edge cases, timetable parsing, live-status mocks, 
 
 | Path | What lives there |
 | --- | --- |
-| `app.py`, `run.py` | Flask application entry points |
-| `src/route_engine.py` | NetworkX graph construction and multi-criteria Dijkstra routing |
-| `src/data_loader.py`, `src/train_service.py` | Timetable loading and train/station lookups |
-| `src/live_status.py` | Live NTES running-status client |
-| `src/assistant.py`, `src/voice.py` | Gemini assistant and voice interaction |
-| `src/security.py`, `src/crypto_utils.py` | Encrypted data vault (AES-256) |
-| `static/` | Leaflet map dashboard and PWA assets |
-| `data/` | Bundled timetable data (12,466 trains, 1,894 stations) |
+| `app.py`, `run.py` | Flask API and the local launcher |
+| `src/route_engine.py` | Graph search, timetable replay and ranking |
+| `src/chart_vacancy.py` | Khali Seat: chart provider, route order and the seat planner |
+| `src/ntes_engine.py`, `src/railkit_client.py`, `src/rapidapi_client.py` | Running ladder and live providers |
+| `src/assistant_engine.py` | Hindi, English and Hinglish parser, Gemini |
+| `src/data_loader.py`, `src/vault.py` | Timetable loading, station fixes, encrypted vault |
+| `static/` | Web app |
 | `tests/` | Unit tests |
-| `android/` | Android wrapper; the APK is built by the `build-apk` workflow |
+| `android/` | Android shell; the `build-apk` workflow builds the APK |
+
+One rule for live data: if a provider does not answer, leave the field empty and say so. Never fill it with a default such as "On Time".
 
 ## Working with data
 
 - `refresh_data.py` regenerates the timetable datasets.
+- `tools/build_open_data.py` rebuilds stations, running order and the rail map from DataMeet (CC0).
 - `protect_data.py` encrypts the data vault; never commit a decrypted vault or any `.env` file.
 - If a change alters bundled data, say so in the pull request and name the source the new data came from.
 
